@@ -133,6 +133,60 @@
     .dot.ok { background: #22c55e; box-shadow: 0 0 10px #22c55e; }
     .dot.err { background: #ef4444; box-shadow: 0 0 10px #ef4444; }
     .dot.busy { background: #eab308; box-shadow: 0 0 10px #eab308; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(3, 6, 12, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 340px;
+      display: grid;
+      gap: 12px;
+      padding: 20px;
+      border-radius: 22px;
+      background: rgba(11, 18, 30, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+    .modal-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .modal input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.85);
+      color: #f8fafc;
+      font-size: 1rem;
+      outline: none;
+    }
+    .modal input:focus { border-color: #38bdf8; }
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .modal-actions button {
+      padding: 12px;
+      font-size: 0.92rem;
+      flex-direction: row;
+    }
+    .modal-actions .send {
+      background: rgba(2, 132, 199, 0.35);
+      border-color: rgba(125, 211, 252, 0.7);
+    }
   </style>
 </head>
 <body>
@@ -146,8 +200,20 @@
       <button onclick="sendCmd('mute', this)"><span>🔇</span><span>Sesi Kapat</span></button>
       <button onclick="sendCmd('screen_off', this)"><span>🖥️</span><span>Ekranı Kapat</span></button>
     </div>
+    <button onclick="openSecretModal(this)"><span>⌨️</span><span>Şifre Yaz</span></button>
     <button class="danger" onclick="shutdownCmd(this)"><span>🛑</span><span>Bilgisayarı Kapat</span></button>
     <div class="status"><span id="dot" class="dot"></span><span id="status">Hazır</span></div>
+  </div>
+
+  <div id="secretModal" class="modal-backdrop" onclick="backdropClose(event)">
+    <div class="modal">
+      <div class="modal-title">PC'ye Yazılacak Şifre</div>
+      <input id="secretInput" type="password" autocomplete="off" placeholder="Şifreyi gir..." />
+      <div class="modal-actions">
+        <button type="button" onclick="closeSecretModal()">İptal</button>
+        <button type="button" class="send" onclick="submitSecret()">Gönder</button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -155,14 +221,15 @@
     const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN0ZmJsdnVjeG5sYXN5bGhvam9wIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MTg4MTMsImV4cCI6MjExMTk5NDgxM30.UnmH5pnZrQ-sBm4QunjzczrKwkoBapDi1g_fNFvhnYE";
     const DEVICE_ID = "asus-tuf";
     const SHUTDOWN_PIN = "1234";
+    let secretTriggerBtn = null;
 
     function setState(text, mode) {
       document.getElementById("status").textContent = text;
       document.getElementById("dot").className = "dot" + (mode ? " " + mode : "");
     }
 
-    async function sendCmd(action, btn) {
-      btn.disabled = true;
+    async function sendCmd(action, btn, payload = {}) {
+      if (btn) btn.disabled = true;
       setState("Gönderiliyor...", "busy");
       try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/commands`, {
@@ -173,7 +240,7 @@
             "Content-Type": "application/json",
             "Prefer": "return=minimal"
           },
-          body: JSON.stringify({ device_id: DEVICE_ID, action })
+          body: JSON.stringify({ device_id: DEVICE_ID, action, ...payload })
         });
         const errText = res.ok ? "" : await res.text();
         console.log("Supabase yanıtı:", res.status, errText);
@@ -182,9 +249,34 @@
         setState("Bağlantı hatası.", "err");
       }
       setTimeout(() => {
-        btn.disabled = false;
+        if (btn) btn.disabled = false;
         setState("Hazır", "");
       }, 2500);
+    }
+
+    function openSecretModal(btn) {
+      secretTriggerBtn = btn;
+      const input = document.getElementById("secretInput");
+      input.value = "";
+      document.getElementById("secretModal").classList.add("open");
+      setTimeout(() => input.focus(), 60);
+    }
+
+    function closeSecretModal() {
+      document.getElementById("secretModal").classList.remove("open");
+      document.getElementById("secretInput").value = "";
+    }
+
+    function backdropClose(e) {
+      if (e.target.id === "secretModal") closeSecretModal();
+    }
+
+    function submitSecret() {
+      const input = document.getElementById("secretInput");
+      const text = input.value;
+      if (!text) return;
+      closeSecretModal();
+      sendCmd("type_text", secretTriggerBtn, { payload: text });
     }
 
     function shutdownCmd(btn) {
