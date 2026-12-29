@@ -259,6 +259,64 @@
     .dot.err { background: var(--err); box-shadow: 0 0 10px var(--err); }
     .dot.busy { background: var(--busy); box-shadow: 0 0 10px var(--busy); }
     .rtt { font-size: 0.68rem; color: #94a3b8; font-variant-numeric: tabular-nums; }
+
+    /* Yatay (landscape) Stream Deck düzeni */
+    @media (orientation: landscape) and (max-height: 520px) {
+      body {
+        padding: 10px max(14px, env(safe-area-inset-left)) 10px max(14px, env(safe-area-inset-right));
+        align-items: center;
+      }
+      .box {
+        max-width: 100%;
+        width: 100%;
+        max-height: calc(100dvh - 20px);
+        overflow-y: auto;
+        gap: 8px;
+        padding: 12px 14px;
+        border-radius: 22px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        align-content: start;
+      }
+      .top,
+      .section-label,
+      .status {
+        grid-column: 1 / -1;
+      }
+      .top {
+        padding-bottom: 6px;
+      }
+      .section-label {
+        display: none;
+      }
+      .row {
+        display: contents;
+      }
+      .lock {
+        grid-column: span 2;
+        padding: 12px 14px;
+      }
+      .k-armoury {
+        grid-column: span 1;
+      }
+      .danger {
+        grid-column: span 1;
+        padding: 12px;
+      }
+      .deck-btn {
+        padding: 11px 12px;
+        gap: 5px;
+        border-radius: 16px;
+      }
+      .ico {
+        font-size: 1.08rem;
+      }
+      .btn-name {
+        font-size: 0.84rem;
+      }
+      .btn-sub {
+        display: none;
+      }
+    }
   </style>
 </head>
 <body>
