@@ -23,7 +23,7 @@
       align-items: center;
       justify-content: center;
       position: relative;
-      overflow: hidden;
+      overflow-x: hidden;
     }
     body::before {
       content: "";
@@ -74,6 +74,15 @@
       border-radius: 999px;
       text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
     }
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      margin-top: 2px;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.95);
+    }
     button {
       border: 1px solid rgba(148, 163, 184, 0.28);
       background: rgba(15, 23, 42, 0.13);
@@ -81,8 +90,8 @@
       backdrop-filter: blur(2px);
       -webkit-backdrop-filter: blur(2px);
       border-radius: 18px;
-      padding: 19px 14px;
-      font-size: 0.98rem;
+      padding: 16px 12px;
+      font-size: 0.94rem;
       font-weight: 600;
       display: flex;
       flex-direction: column;
@@ -100,14 +109,20 @@
     .lock {
       background: linear-gradient(135deg, rgba(2, 132, 199, 0.20), rgba(37, 99, 235, 0.20));
       border-color: rgba(125, 211, 252, 0.65);
-      padding: 30px 14px;
-      font-size: 1.18rem;
+      padding: 24px 14px;
+      font-size: 1.12rem;
       box-shadow: 0 10px 28px rgba(2, 132, 199, 0.18);
     }
     .row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 10px;
+    }
+    .app-btn {
+      border-color: rgba(56, 189, 248, 0.32);
+      background: rgba(12, 74, 110, 0.14);
+      padding: 14px 10px;
+      font-size: 0.88rem;
     }
     .danger {
       color: #fecaca;
@@ -133,50 +148,6 @@
     .dot.ok { background: #22c55e; box-shadow: 0 0 10px #22c55e; }
     .dot.err { background: #ef4444; box-shadow: 0 0 10px #ef4444; }
     .dot.busy { background: #eab308; box-shadow: 0 0 10px #eab308; }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(3, 7, 18, 0.72);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 20;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%;
-      max-width: 340px;
-      background: rgba(15, 23, 42, 0.95);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      border-radius: 22px;
-      padding: 18px;
-      display: grid;
-      gap: 12px;
-      color: #f8fafc;
-    }
-    .modal h3 { margin: 0; font-size: 1rem; }
-    .modal input {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      background: rgba(2, 6, 23, 0.85);
-      color: #f8fafc;
-      font-size: 1rem;
-      outline: none;
-    }
-    .modal-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .modal-actions button {
-      padding: 12px;
-      font-size: 0.92rem;
-    }
   </style>
 </head>
 <body>
@@ -190,24 +161,18 @@
       <button onclick="sendCmd('mute', this)"><span>🔇</span><span>Sesi Kapat</span></button>
       <button onclick="sendCmd('screen_off', this)"><span>🖥️</span><span>Ekranı Kapat</span></button>
     </div>
-    <button onclick="openTypeModal(this)"><span>⌨️</span><span>Şifre Yaz</span></button>
+
+    <div class="section-label">Uygulamalar</div>
+    <div class="row">
+      <button class="app-btn" onclick="sendCmd('open_app', this, 'discord')"><span>💬</span><span>Discord</span></button>
+      <button class="app-btn" onclick="sendCmd('open_app', this, 'spotify')"><span>🎵</span><span>Spotify</span></button>
+      <button class="app-btn" onclick="sendCmd('open_app', this, 'obs')"><span>🎥</span><span>OBS Studio</span></button>
+      <button class="app-btn" onclick="sendCmd('open_app', this, 'chrome')"><span>🌐</span><span>Chrome</span></button>
+    </div>
+    <button class="app-btn" onclick="sendCmd('open_app', this, 'youtube')"><span>▶️</span><span>YouTube</span></button>
+
     <button class="danger" onclick="shutdownCmd(this)"><span>🛑</span><span>Bilgisayarı Kapat</span></button>
     <div class="status"><span id="dot" class="dot"></span><span id="status">Hazır</span></div>
-  </div>
-
-  <div id="typeModal" class="modal-backdrop" onclick="if (event.target === this) closeTypeModal()">
-    <div class="modal">
-      <h3>PC'ye Metin / Şifre Yaz</h3>
-      <input id="typeInput" type="password" autocomplete="off" placeholder="Yazılacak metin..." />
-      <label style="display:flex;align-items:center;gap:8px;font-size:0.85rem;color:#cbd5e1;">
-        <input id="toggleShow" type="checkbox" onchange="document.getElementById('typeInput').type = this.checked ? 'text' : 'password'" />
-        Metni göster
-      </label>
-      <div class="modal-actions">
-        <button type="button" onclick="closeTypeModal()">İptal</button>
-        <button type="button" onclick="submitTypeText()">Gönder</button>
-      </div>
-    </div>
   </div>
 
   <script>
@@ -216,48 +181,18 @@
     const DEVICE_ID = "asus-tuf";
     const SHUTDOWN_PIN = "1234";
 
-    let pendingTypeBtn = null;
-
     function setState(text, mode) {
       document.getElementById("status").textContent = text;
       document.getElementById("dot").className = "dot" + (mode ? " " + mode : "");
     }
 
-    function openTypeModal(btn) {
-      pendingTypeBtn = btn;
-      const input = document.getElementById("typeInput");
-      const toggle = document.getElementById("toggleShow");
-      input.value = "";
-      input.type = "password";
-      toggle.checked = false;
-      document.getElementById("typeModal").classList.add("open");
-      setTimeout(() => input.focus(), 50);
-    }
-
-    function closeTypeModal() {
-      document.getElementById("typeModal").classList.remove("open");
-      pendingTypeBtn = null;
-    }
-
-    async function submitTypeText() {
-      const text = document.getElementById("typeInput").value;
-      const btn = pendingTypeBtn;
-      if (!text) {
-        setState("Metin boş olamaz.", "err");
-        setTimeout(() => setState("Hazır", ""), 2000);
-        return;
-      }
-      closeTypeModal();
-      await sendCmd("type_text", btn, text);
-    }
-
     async function sendCmd(action, btn, payload = null) {
-      if (btn) btn.disabled = true;
+      btn.disabled = true;
       setState("Gönderiliyor...", "busy");
-      try {
-        const body = { device_id: DEVICE_ID, action };
-        if (payload !== null) body.payload = payload;
+      const body = { device_id: DEVICE_ID, action };
+      if (payload !== null) body.payload = payload;
 
+      try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/commands`, {
           method: "POST",
           headers: {
@@ -275,7 +210,7 @@
         setState("Bağlantı hatası.", "err");
       }
       setTimeout(() => {
-        if (btn) btn.disabled = false;
+        btn.disabled = false;
         setState("Hazır", "");
       }, 2500);
     }
