@@ -261,7 +261,7 @@
     .rtt { font-size: 0.68rem; color: #94a3b8; font-variant-numeric: tabular-nums; }
 
     /* Yatay (landscape) Stream Deck düzeni */
-    @media (orientation: landscape) and (max-height: 520px) {
+    @media (orientation: landscape) {
       body {
         padding: 10px max(14px, env(safe-area-inset-left)) 10px max(14px, env(safe-area-inset-right));
         align-items: center;
@@ -285,7 +285,8 @@
       .top {
         padding-bottom: 6px;
       }
-      .section-label {
+      .section-label,
+      .btn-sub {
         display: none;
       }
       .row {
@@ -295,9 +296,7 @@
         grid-column: span 2;
         padding: 12px 14px;
       }
-      .k-armoury {
-        grid-column: span 1;
-      }
+      .k-armoury,
       .danger {
         grid-column: span 1;
         padding: 12px;
@@ -312,9 +311,6 @@
       }
       .btn-name {
         font-size: 0.84rem;
-      }
-      .btn-sub {
-        display: none;
       }
     }
   </style>
@@ -355,6 +351,24 @@
         <span class="btn-top"><span class="ico">🖥️</span><span class="badge">DSP</span></span>
         <span class="btn-name">Ekranı Kapat</span>
         <span class="btn-sub">Panel Off</span>
+      </button>
+    </div>
+
+    <div class="section-label">
+      <span>Ses Çıkışı</span>
+      <span>Hızlı Geçiş</span>
+    </div>
+
+    <div class="row">
+      <button class="deck-btn k-spotify" onclick="sendCmd('audio_headset', this)">
+        <span class="btn-top"><span class="ico">🎧</span><span class="badge">OUT</span></span>
+        <span class="btn-name">Kulaklık</span>
+        <span class="btn-sub">Rampage Retsu</span>
+      </button>
+      <button class="deck-btn k-mute" onclick="sendCmd('audio_speaker', this)">
+        <span class="btn-top"><span class="ico">🔊</span><span class="badge">OUT</span></span>
+        <span class="btn-name">Hoparlör</span>
+        <span class="btn-sub">VG259Q5A</span>
       </button>
     </div>
 
