@@ -164,12 +164,12 @@
 
     <div class="section-label">Uygulamalar</div>
     <div class="row">
-      <button class="app-btn" onclick="sendCmd('open_app', this, 'discord')"><span>💬</span><span>Discord</span></button>
-      <button class="app-btn" onclick="sendCmd('open_app', this, 'spotify')"><span>🎵</span><span>Spotify</span></button>
-      <button class="app-btn" onclick="sendCmd('open_app', this, 'obs')"><span>🎥</span><span>OBS Studio</span></button>
-      <button class="app-btn" onclick="sendCmd('open_app', this, 'chrome')"><span>🌐</span><span>Chrome</span></button>
+      <button class="app-btn" onclick="sendCmd('open_opera', this)"><span>🌐</span><span>Opera</span></button>
+      <button class="app-btn" onclick="sendCmd('open_spotify', this)"><span>🎵</span><span>Spotify</span></button>
+      <button class="app-btn" onclick="sendCmd('open_whatsapp', this)"><span>💬</span><span>WhatsApp</span></button>
+      <button class="app-btn" onclick="sendCmd('open_valorant', this)"><span>🎯</span><span>VALORANT</span></button>
     </div>
-    <button class="app-btn" onclick="sendCmd('open_app', this, 'youtube')"><span>▶️</span><span>YouTube</span></button>
+    <button class="app-btn" onclick="sendCmd('open_armoury', this)"><span>⚡</span><span>Armoury Crate</span></button>
 
     <button class="danger" onclick="shutdownCmd(this)"><span>🛑</span><span>Bilgisayarı Kapat</span></button>
     <div class="status"><span id="dot" class="dot"></span><span id="status">Hazır</span></div>
@@ -186,12 +186,9 @@
       document.getElementById("dot").className = "dot" + (mode ? " " + mode : "");
     }
 
-    async function sendCmd(action, btn, payload = null) {
+    async function sendCmd(action, btn) {
       btn.disabled = true;
       setState("Gönderiliyor...", "busy");
-      const body = { device_id: DEVICE_ID, action };
-      if (payload !== null) body.payload = payload;
-
       try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/commands`, {
           method: "POST",
@@ -201,7 +198,7 @@
             "Content-Type": "application/json",
             "Prefer": "return=minimal"
           },
-          body: JSON.stringify(body)
+          body: JSON.stringify({ device_id: DEVICE_ID, action })
         });
         const errText = res.ok ? "" : await res.text();
         console.log("Supabase yanıtı:", res.status, errText);
